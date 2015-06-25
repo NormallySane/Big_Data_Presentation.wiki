@@ -440,11 +440,6 @@ The partitions are not equally sized, thus we'll use a weighted average.
 ```
 ```
     Mean via Partition and Model:
-
-
-
-
-
     50.128590000000003
 ```
 
@@ -460,21 +455,16 @@ The partitions are not equally sized, thus we'll use a weighted average.
 ```
 ```Python
     Mean via Sketching:
-
     50.128590000000003
 ```
 
 
 ## Example: Variance  
- $$\begin{aligned}\mbox{Sample Var}=\hat{\theta} & =\frac{1}{n-1}\sum_{i=1}^{n}\left(x_{i}-\overline{x}\right)^{2}\\
- & =\frac{1}{n-1}\left[\sum_{i=1}^{n}x_{i}^{2}-n\times\left(\overline{x}\right)^{2}\right]
-\end{aligned}$$  
-
-$$\begin{aligned}\mbox{Sufficient Stat}=\sum_{i=1}^{N}x_{i}^{2}, &  & \sum_{i=1}^{N}x_{i}, &  & N\end{aligned}$$
+![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/part_and_model_var.png)
 
 ### Example: Variance - Partition and Model
 
-
+```Python
     def var_part(interator):
         x = 0
         x2 = 0
@@ -490,194 +480,23 @@ $$\begin{aligned}\mbox{Sufficient Stat}=\sum_{i=1}^{N}x_{i}^{2}, &  & \sum_{i=1}
         .collect()
     print("Variance via Partitioning:")
     print(weighted_avg(var_part_model))
-
+```
+```
     Variance via Partitioning:
     851.095985421
-
+```
 
 ### Example: Variance - Sufficient Statistics / Sketching
 
-
+```Python
     sketch_var = X_part.map(lambda num: (num, num**2, 1)) \
         .reduce(lambda x, y: (x[0]+y[0], x[1]+y[1], x[2]+y[2]) ) 
     x_bar_4 = sketch_var[0] / float(sketch_var[2])
     N = sketch_var[2]
     print("Variance via Sketching:")
     (sketch_var[1] - N * x_bar_4 ** 2 ) / (N -1) 
-
+```
+```
     Variance via Sketching:
-
-
-
-
-
     851.07917000774989
-
-
-
-# Questions?
-
-## Linear Regression
-
-To understand the MapReduce framework, lets solve a familar problem of Linear Regression. For Hadoop/MapReduce to work we MUST figure out how to parallelize our code, in other words how to use the hadoop system to only need to make a subset of our calculations on a subset of our data.
-
-__Assumption__: The value of p, the number of explanatory variables is small enough for R to easily handle i.e.  
-$$n\gg p$$  
-
-We know from linear regression, that our estimate of $\hat{\beta}$:  
-$$X^{T}X\hat{\beta}=X^{T}y$$
-
-$\left(X^{T}X\right)_{p\times p}$ and $\left(X^{T}y\right)_{p\times1}$ is small enough for R to solve for $\hat{\beta}$, thus we only need $X^{T}X,X^{T}y$ to get $\hat{\beta}$.  
-
-To break up this calculation we break our matrix $X$ into submatricies $X_{i}$:  
-$$X=\begin{bmatrix}X_{1}\\
-X_{2}\\
-X_{3}\\
-\vdots\\
-X_{n}
-\end{bmatrix}		y=\begin{bmatrix}y_{1}\\
-y_{2}\\
-y_{3}\\
-\vdots\\
-y_{n}
-\end{bmatrix}$$  
-
-$$X^{T}X	=	\begin{bmatrix}X_{1}^{T} & X_{2}^{T} & X_{3}^{T} & \cdots & X_{n}^{T}\end{bmatrix}\begin{bmatrix}X_{1}\\
-X_{2}\\
-X_{3}\\
-\vdots\\
-X_{n}
-\end{bmatrix} \implies$$
-
-$$X^{T}X	=	\begin{bmatrix}X_{1}^{T}X_{1}+ & X_{2}^{T}X_{2}+ & X_{3}^{T}X_{3}+ & \cdots & +X_{n}^{T}X_{n}\end{bmatrix}$$  
-
-$$X^{T}y=\begin{bmatrix}X_{1}^{T} & X_{2}^{T} & X_{3}^{T} & \cdots & X_{n}^{T}\end{bmatrix}\begin{bmatrix}y_{1}\\
-y_{2}\\
-y_{3}\\
-\vdots\\
-y_{n}
-\end{bmatrix}\implies$$
-
-$$ X^{T}y=\begin{bmatrix}X_{1}^{T}y_{1}+ & X_{2}^{T}y_{2}+ & X_{3}^{T}y_{3}+ & \cdots & +X_{n}^{T}y_{n}\end{bmatrix}$$
-
-```R
-Sys.setenv("HADOOP_PREFIX"="/usr/local/hadoop/2.6.0")
-Sys.setenv("HADOOP_CMD"="/usr/local/hadoop/2.6.0/bin/hadoop")
-Sys.setenv("HADOOP_STREAMING"=
-    "/usr/local/hadoop/2.6.0/share/hadoop/tools/lib/hadoop-streaming-2.6.0.jar")
-library(rmr2)
-library(data.table)
-#Setup variables 
-p = 10 
-num.obs = 200
-beta.true = 1:(p+1) 
-X = cbind(rep(1,num.obs), matrix(rnorm(num.obs * p), 
-    ncol = p))
-y = X %*% beta.true + rnorm(num.obs) 
-X.index = to.dfs(cbind(y, X)) 
-rm(X, y, num.obs, p) 
 ```
-
-```R
-map.XtX = function(., Xi) {
-    Xi = Xi[,-1] #Get rid of y values in Xi
-    keyval(1, list(t(Xi) %*% Xi)) 
-}
-map.Xty = function(., Xi) {
-    yi = Xi[,1] # Retrieve the y values
-    Xi = Xi[,-1] #Get rid of y values in Xi
-    keyval(1, list(t(Xi) %*% yi)) 
-}
-Sum = function(., YY) {
-    keyval(1, list(Reduce('+', YY))) 
-}
-```
-
-
-    %%R
-    Sys.setenv("HADOOP_PREFIX"="/usr/local/hadoop/2.6.0")
-    Sys.setenv("HADOOP_CMD"="/usr/local/hadoop/2.6.0/bin/hadoop")
-    Sys.setenv("HADOOP_STREAMING"=
-        "/usr/local/hadoop/2.6.0/share/hadoop/tools/lib/hadoop-streaming-2.6.0.jar")
-    library(rmr2)
-    library(data.table)
-    #Setup variables 
-    p = 10 
-    num.obs = 200
-    beta.true = 1:(p+1) 
-    X = cbind(rep(1,num.obs), matrix(rnorm(num.obs * p), 
-        ncol = p))
-    y = X %*% beta.true + rnorm(num.obs) 
-    X.index = to.dfs(cbind(y, X)) 
-    rm(X, y, num.obs, p) 
-    ##########################
-    map.XtX = function(., Xi) {
-        Xi = Xi[,-1] #Get rid of y values in Xi
-        keyval(1, list(t(Xi) %*% Xi)) 
-    }
-    map.Xty = function(., Xi) {
-        yi = Xi[,1] # Retrieve the y values
-        Xi = Xi[,-1] #Get rid of y values in Xi
-        keyval(1, list(t(Xi) %*% yi)) 
-    }
-    Sum = function(., YY) {
-        keyval(1, list(Reduce('+', YY))) 
-    }
-
-- The reason we are returning a list in the map function is because otherwise Reduce will only return a some of the elements of the matricies. 
-
-    - list prevents this by Reduce iterating though the elements of the list (the individual $X_{i}^{T}X_{i}$  matricies) and applying the binary function '+' to each one.
-
-    - list is used in the reduce function `Sum` because we will also use this as a combiner function and if we didn't use a list we would have the same problem as above.
-
-```R
-XtX = values(from.dfs(
-    mapreduce(input = X.index,
-    map = map.XtX,
-    reduce = Sum,
-    combine = TRUE)))[[1]]
-
-Xty = values(from.dfs(
-    mapreduce(
-    input = X.index,
-    map = map.Xty,
-    reduce = Sum,
-    combine = TRUE)))[[1]]
-beta.hat = solve(XtX, Xty)
-print(beta.hat)
-```
-
-
-    %%R
-    XtX = values(from.dfs(
-        mapreduce(input = X.index,
-        map = map.XtX,
-        reduce = Sum,
-        combine = TRUE)))[[1]]
-    
-    Xty = values(from.dfs(
-        mapreduce(
-        input = X.index,
-        map = map.Xty,
-        reduce = Sum,
-        combine = TRUE)))[[1]]
-    beta.hat = solve(XtX, Xty)
-    print(beta.hat)
-
-
-               [,1]
-     [1,]  1.045835
-     [2,]  1.980511
-     [3,]  2.993829
-     [4,]  4.011599
-     [5,]  5.074755
-     [6,]  6.008534
-     [7,]  6.947164
-     [8,]  8.024570
-     [9,]  9.024757
-    [10,]  9.888609
-    [11,] 10.893023
-
-
-
-# Questions?
