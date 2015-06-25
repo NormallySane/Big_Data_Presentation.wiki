@@ -13,6 +13,8 @@
 > In pioneer days they used oxen for heavy pulling, and when one ox couldn’t budge a log, they didn’t try to grow a larger ox. We shouldn’t be trying for bigger computers, but for more systems of computers.  
 > —Grace Hoppe
 
+[![IMAGE ALT TEXT HERE](http://img.youtube.com/vi/vCTSNm8_I5g/0.jpg)](http://www.youtube.com/watch?v=vCTSNm8_I5g)  
+
 # What is Big Data?
 ![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/4-Vs-of-big-data.jpg)
 
