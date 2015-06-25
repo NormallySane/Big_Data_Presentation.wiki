@@ -1,6 +1,3 @@
-
-
-
 <center>
 
 <p class="gap05"<p>
@@ -295,9 +292,9 @@ __Partitioner__ Sends intermediate key-value pairs (k,v) to reducer by
   
 ![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/MapReducePartitioner.png)
 
-- will usually result in a roughly balanced load accross the reducers while ensuring that all key-value pairs are grouped by their key on a single reducer. 
+- will usually result in a roughly balanced load across the reducers while ensuring that all key-value pairs are grouped by their key on a single reducer. 
 - A balancer system is in place for the cases when the key-values are too unevenly distributed.
-- In hadoop, the intermediate keys ($k_{2},v_{2}$) are written to the local harddrive and grouped by which reduce they will be sent to and their key.
+- In hadoop, the intermediate keys (k_2, v_2) are written to the local hard drive and grouped by which reduce they will be sent to and their key.
 
 ## Shuffle and Sort
 __Shuffle and Sort__ On reducer node, sorts by key to help group equivalent keys
@@ -327,7 +324,7 @@ For a set of operations:
 3. Assign tasks to nodes
 
 # MapReduce Programming Models
-- Looking for parameter(s) ($\theta$) of a model (mean, parameters of regression, etc.)  
+- Looking for parameter(s) (theta) of a model (mean, parameters of regression, etc.)  
   
   
 1. __Partition and Model__: 
@@ -352,17 +349,17 @@ For a set of operations:
 3. x is equally partitioned  
 
 - Can use algorithms already in R, Python to get theta_hat_i
-- $\overline{\hat{\theta}}\sim N\left(\theta,\frac{\sigma_{\hat{\theta}}^{2}}{\beta}\right)$ by Central Limit Theorem
+![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/clt.png)  
 
 ### Restrictions
 - Values must be IID (i.e. not sorted, etc.)
-- Model must produce an unbiased estimator of $\theta$, denoted $\hat{\theta}$
-- $\sigma_{\hat{\theta}}^{2}<\infty$
+- Model must produce an unbiased estimator of theta, denoted theta_hat
+- Has to have finite variance
 
 ## Sketching / Sufficient Statistics
 __Streaming (Online) Algorithm__: An algorithm in which the input is processed item by item. Due to limited memory and processing time, the algorithm produces a summary or “__sketch__” of the data.
 
-__Sufficient Statistic__: A statistic with respect to a model and parameter $\theta$, such that no other statistic from the sample will provide additional information.
+__Sufficient Statistic__: A statistic with respect to a model and parameter theta, such that no other statistic from the sample will provide additional information.
 
 - Sketching / Sufficient Statistics programming model aims to break down the algorithm into sketches which is then passed off into the next phase of the algorithm.
 
@@ -380,8 +377,7 @@ __Sufficient Statistic__: A statistic with respect to a model and parameter $\th
 
 ### Partition and Model
   
-$$\begin{aligned}\hat{\theta}=\frac{1}{n}\sum_{i=1}^{n}x_{i} &  & \overline{\hat{\theta}}=\frac{1}{\beta}\sum_{i=1}^{\beta}\hat{\theta}_{i}\end{aligned}
-$$
+![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/partition_and_model_mean.png)  
 ![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/Partition_model_example.png)  
 
 ### Sufficient Statistic / Sketch
@@ -389,15 +385,16 @@ $$
 
 ## Example: Mean Code
 
-
+```Python
     from numpy.random import randint, chisquare
     import numpy as np
     X = sc.parallelize(randint(0, 101, 200000))
     X_part = X.repartition(10).cache()
+```
 
 ### Example: Mean - Partition and Model
 
-
+```Python
     def mean_part(interator):
         x = 0
         n = 0
@@ -408,13 +405,11 @@ $$
         return [[avg, n]]
     model_mean_part = X_part.mapPartitions(mean_part)  \
         .collect()
-
-
     model_mean_part
+```
 
 
-
-
+```
     [[50.336245888157897, 19456],
      [50.215136718750003, 20480],
      [50.007421874999999, 20480],
@@ -425,13 +420,13 @@ $$
      [50.243945312500003, 20480],
      [49.786543996710527, 19456],
      [50.072363281249999, 20480]]
-
+```
 
 
 ### Example: Mean - Partition and Model
 The partitions are not equally sized, thus we'll use a weighted average.
 
-
+```Python
     def weighted_avg(theta):
         total = 0
         weighted_avg = 0
@@ -442,7 +437,8 @@ The partitions are not equally sized, thus we'll use a weighted average.
         return theta_bar
     print("Mean via Partition and Model:")
     weighted_avg(model_mean_part)
-
+```
+```
     Mean via Partition and Model:
 
 
@@ -450,26 +446,23 @@ The partitions are not equally sized, thus we'll use a weighted average.
 
 
     50.128590000000003
-
+```
 
 
 ### Example: Mean - Sufficient Statistics / Sketching
 
-
+```Python
     sketch_mean = X_part.map(lambda num: (num, 1)) \
         .reduce(lambda x, y: (x[0]+y[0], x[1]+y[1]) ) 
     x_bar_sketch = sketch_mean[0] / float(sketch_mean[1])
     print("Mean via Sketching:")
     x_bar_sketch
-
+```
+```Python
     Mean via Sketching:
 
-
-
-
-
     50.128590000000003
-
+```
 
 
 ## Example: Variance  
