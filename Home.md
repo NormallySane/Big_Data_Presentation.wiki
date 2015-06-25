@@ -271,9 +271,9 @@ __Record Reader__ splits input into fixed-size pieces for each mapper.
 __Map__ _User defined function_ outputing intermediate key-value pairs
 ![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/MapReduceMapper.png)
 
-__key__ ($k_{2}$): Later, MapReduce will group and possibly aggregate data according to these keys, choosing the right keys is here is important for a good MapReduce job.
+__key__ (k_2): Later, MapReduce will group and possibly aggregate data according to these keys, choosing the right keys is here is important for a good MapReduce job.
 
-__value__ ($v_{2}$): The data to be grouped according to it's keys.
+__value__ (v_2): The data to be grouped according to it's keys.
 
 ## Combiner (Optional)
 
@@ -282,18 +282,17 @@ __Combiner__ _UDF_ that aggregates data according to intermediate keys on a mapp
 
 - This can usually reduce the amount of data to be sent over the network increasing efficiency  
 
-$$\left.\begin{array}{r}
-\left(\mbox{"hello world"},1\right)\\
-\left(\mbox{"hello world"},1\right)\\
-\left(\mbox{"hello world"},1\right)
-\end{array}\right\} \overset{\mbox{combiner}}{\longrightarrow}\left(\mbox{"hello world"},3\right) $$
+![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/combiner_example.png)
 
-- Combiner should be written with the idea that it is executed over most but not all map tasks. ie. $$\left(k_{2},v_{2}\right)\mapsto\left(k_{2},v_{2}\right)$$
+- Combiner should be written with the idea that it is executed over most but not all map tasks. ie.  
+![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/combiner_map.png)
 
 - Usually very similar or the same code as the reduce method.
 
 ## Partitioner
-__Partitioner__ Sends intermediate key-value pairs (k,v) to reducer by   $$\mbox{Reducer}=\mbox{hash}\left(\mbox{k}\right)\pmod{R}$$  
+__Partitioner__ Sends intermediate key-value pairs (k,v) to reducer by   
+![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/Partitioner_map.png)
+  
 ![alt text](https://github.com/NormallySane/Big_Data_Presentation/blob/master/images/MapReducePartitioner.png)
 
 - will usually result in a roughly balanced load accross the reducers while ensuring that all key-value pairs are grouped by their key on a single reducer. 
@@ -347,12 +346,12 @@ For a set of operations:
 
 ### Notes  
 
- $\overline{\hat{\theta}}$ is as efficient as $\hat{\theta}$ with the whole dataset when:
-1. $\hat{\theta}\sim N\left(\theta,\sigma^{2}\right)$ 
-2. $x$ is IID and 
-3. $x$ is equally partitioned  
+ theta_hat_bar is as efficient as theta_hat with the whole dataset when:
+1. theta_hat comes from a normal distribution
+2. x is IID and 
+3. x is equally partitioned  
 
-- Can use algorithms already in R, Python to get $\hat{\theta}_i$
+- Can use algorithms already in R, Python to get theta_hat_i
 - $\overline{\hat{\theta}}\sim N\left(\theta,\frac{\sigma_{\hat{\theta}}^{2}}{\beta}\right)$ by Central Limit Theorem
 
 ### Restrictions
